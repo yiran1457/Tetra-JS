@@ -3,35 +3,38 @@ package net.yiran.tetrajs.items;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.ImmutableList;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.yiran.tetrajs.TetraJS;
 import net.yiran.tetrajs.api.ShowModelHelper;
 import net.yiran.tetrajs.util.SlotData;
 import se.mickelus.mutil.network.PacketHandler;
+import se.mickelus.tetra.TetraMod;
 import se.mickelus.tetra.gui.GuiModuleOffsets;
-import se.mickelus.tetra.items.modular.impl.crossbow.ModularCrossbowItem;
+import se.mickelus.tetra.items.modular.impl.crossbow.ModularCrossbowItemImpl;
+import se.mickelus.tetra.items.modular.impl.crossbow.ShootableDummyItem;
 import se.mickelus.tetra.module.SchematicRegistry;
-import se.mickelus.tetra.module.data.ModuleModel;
 import se.mickelus.tetra.module.data.SynergyData;
+import se.mickelus.tetra.module.model.IModuleModel;
 import se.mickelus.tetra.module.schematic.RepairSchematic;
 
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-public class CrossBowModularItem extends ModularCrossbowItem implements ITetraJSItem {
+public class CrossBowModularItem extends ModularCrossbowItemImpl implements ITetraJSItem {
     public GuiModuleOffsets majorOffsets;
     public GuiModuleOffsets minorOffsets;
     public String[] synergiesPath;
     public Cache<String, List<String>> showModuleCache;
 
     public CrossBowModularItem(ResourceLocation itemID, List<SlotData> majorsData, List<SlotData> minorsData, boolean canHone, int honeBase, int honeIntegrityMultiplier, String[] synergiesPath) {
-        super(Items.ARROW);
+        super(Items.CROSSBOW);
         slotInit(majorsData, minorsData);
         showModuleCache = CacheBuilder.newBuilder().maximumSize(1000L).expireAfterWrite(5L, TimeUnit.MINUTES).build();
         SchematicRegistry.instance.registerSchematic(new RepairSchematic(this, itemID.getPath()));
@@ -69,6 +72,8 @@ public class CrossBowModularItem extends ModularCrossbowItem implements ITetraJS
 
     @Override
     public void commonInit(PacketHandler packetHandler) {
+        // 等物品注册完成后再接入 Tetra 的弹药判定。
+        shootableDummy = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(TetraMod.MOD_ID, ShootableDummyItem.identifier)));
         synergyDataSync();
     }
 
@@ -96,7 +101,7 @@ public class CrossBowModularItem extends ModularCrossbowItem implements ITetraJS
     }
 
     @OnlyIn(Dist.CLIENT)
-    public ImmutableList<ModuleModel> getModels(ItemStack itemStack, @Nullable LivingEntity entity) {
+    public ImmutableList<IModuleModel> getModels(ItemStack itemStack, @Nullable LivingEntity entity) {
         return ShowModelHelper.getModels(itemStack, entity, this::getSynergyData, this::getAllModules,this.getDrawVariant(itemStack, entity));
     }
 

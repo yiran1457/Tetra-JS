@@ -12,7 +12,7 @@ public class ShieldModularItemBuilder extends AbstractWithSlotModularItemBuilder
 
     @Override
     public void genModel() {
-        this.modelJson(JsonParser.parseString("""
+        var json = JsonParser.parseString("""
                     {
                     "parent": "builtin/entity",
                     "gui_light": "front",
@@ -71,7 +71,8 @@ public class ShieldModularItemBuilder extends AbstractWithSlotModularItemBuilder
                         }
                     ]
                 }
-                """).getAsJsonObject());
+                """).getAsJsonObject();
+        modelGenerator(model -> model.custom(target -> json.entrySet().forEach(entry -> target.add(entry.getKey(), entry.getValue()))));
     }
 
     @Override

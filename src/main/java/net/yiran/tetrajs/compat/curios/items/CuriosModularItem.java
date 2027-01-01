@@ -1,11 +1,12 @@
 package net.yiran.tetrajs.compat.curios.items;
 
 import com.google.common.collect.Multimap;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.yiran.tetrajs.compat.curios.CuriosHelper;
 import net.yiran.tetrajs.items.BaseModularItem;
 import net.yiran.tetrajs.util.SlotData;
@@ -14,7 +15,6 @@ import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import java.util.List;
-import java.util.UUID;
 
 public class CuriosModularItem extends BaseModularItem implements ICurioItem {
     public boolean providerAttribute;
@@ -27,7 +27,7 @@ public class CuriosModularItem extends BaseModularItem implements ICurioItem {
     }
 
     @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(SlotContext slotContext, UUID uuid, ItemStack stack) {
+    public Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiers(SlotContext slotContext, ResourceLocation id, ItemStack stack) {
         if (!providerAttribute || isBroken(stack)) {
             return AttributeHelper.emptyMap;
         }
@@ -35,11 +35,11 @@ public class CuriosModularItem extends BaseModularItem implements ICurioItem {
     }
 
     @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack itemStack) {
-        return AttributeHelper.emptyMap;
+    public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack itemStack) {
+        return ItemAttributeModifiers.EMPTY;
     }
 
-    public Multimap<Attribute, AttributeModifier> fixIdentifiers(Multimap<Attribute, AttributeModifier> modifiers) {
+    public Multimap<Holder<Attribute>, AttributeModifier> fixIdentifiers(Multimap<Holder<Attribute>, AttributeModifier> modifiers) {
         return modifiers;
     }
 

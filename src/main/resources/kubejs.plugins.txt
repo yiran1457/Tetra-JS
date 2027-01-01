@@ -1,1 +1,2 @@
 net.yiran.tetrajs.kubejs.TetraJSPlugin
+net.yiran.tetrajs.probejs.TetraProbePlugin probejs

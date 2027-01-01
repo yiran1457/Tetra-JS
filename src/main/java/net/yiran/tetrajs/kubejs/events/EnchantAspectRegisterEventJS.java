@@ -1,16 +1,14 @@
 package net.yiran.tetrajs.kubejs.events;
 
-import dev.latvian.mods.kubejs.event.EventJS;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
+import dev.latvian.mods.kubejs.event.KubeEvent;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import se.mickelus.tetra.aspect.ItemAspect;
 import se.mickelus.tetra.aspect.TetraEnchantmentHelper;
 
-public class EnchantAspectRegisterEventJS extends EventJS {
-    public void register(ItemAspect aspect, EnchantmentCategory... categories) {
-        TetraEnchantmentHelper.registerMapping(aspect,
-                new TetraEnchantmentHelper.EnchantmentRules(
-                        "additions/" + aspect.getKey(), "exclusions/" + aspect.getKey(),
-                        categories
-                ));
+public class EnchantAspectRegisterEventJS implements KubeEvent {
+    @SafeVarargs
+    public final void register(ItemAspect aspect, TagKey<Item>... categories) {
+        TetraEnchantmentHelper.registerMapping(aspect, categories);
     }
 }

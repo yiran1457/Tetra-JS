@@ -1,7 +1,7 @@
 package net.yiran.tetrajs.api;
 
 import com.google.gson.JsonObject;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import se.mickelus.tetra.data.DataManager;
 import se.mickelus.tetra.effect.ItemEffect;
 import se.mickelus.tetra.module.data.MaterialData;
@@ -24,11 +24,11 @@ public class LangUtils {
             var items = materialData.material.getApplicableItemStacks();
             if (items.length > 0) {
                 var item = items[0];
-                if (!I18n.exists("tetra.material." + key)) {
-                    json.addProperty("tetra.material." + key, I18n.get(item.getDescriptionId()));
+                if (!Language.getInstance().has("tetra.material." + key)) {
+                    json.addProperty("tetra.material." + key, Language.getInstance().getOrDefault(item.getDescriptionId()));
                 }
-                if (!I18n.exists("tetra.material." + key + ".prefix")) {
-                    json.addProperty("tetra.material." + key + ".prefix", I18n.get(item.getDescriptionId()));
+                if (!Language.getInstance().has("tetra.material." + key + ".prefix")) {
+                    json.addProperty("tetra.material." + key + ".prefix", Language.getInstance().getOrDefault(item.getDescriptionId()));
                 }
             }
         }

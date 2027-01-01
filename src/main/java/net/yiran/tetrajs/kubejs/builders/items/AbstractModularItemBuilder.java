@@ -3,7 +3,6 @@ package net.yiran.tetrajs.kubejs.builders.items;
 import com.google.gson.JsonParser;
 import dev.latvian.mods.kubejs.item.ItemBuilder;
 import dev.latvian.mods.rhino.util.HideFromJS;
-import dev.latvian.mods.rhino.util.RemapPrefixForJS;
 import net.minecraft.resources.ResourceLocation;
 
 public abstract class AbstractModularItemBuilder<T extends ItemBuilder> extends ItemBuilder {
@@ -39,7 +38,7 @@ public abstract class AbstractModularItemBuilder<T extends ItemBuilder> extends 
 
     @HideFromJS
     public void genModel() {
-        this.modelJson(JsonParser.parseString("""
+        var json = JsonParser.parseString("""
                 {
                     "parent": "item/generated",
                     "loader": "tetra:modular_loader",
@@ -126,7 +125,8 @@ public abstract class AbstractModularItemBuilder<T extends ItemBuilder> extends 
                         }
                     }
                 }
-                """).getAsJsonObject());
+                """).getAsJsonObject();
+        modelGenerator(model -> model.custom(target -> json.entrySet().forEach(entry -> target.add(entry.getKey(), entry.getValue()))));
     }
 
 }

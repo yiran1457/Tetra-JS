@@ -19,7 +19,7 @@ public class CuriosModularItemBuilder extends AbstractWithSlotModularItemBuilder
     }
 
     public CuriosModularItemBuilder tjs$addCuriosSlot(String curiosSlot) {
-        this.tag(new ResourceLocation("curios", curiosSlot));
+        this.tag(new ResourceLocation[]{ResourceLocation.fromNamespaceAndPath("curios", curiosSlot)});
         return this;
     }
 

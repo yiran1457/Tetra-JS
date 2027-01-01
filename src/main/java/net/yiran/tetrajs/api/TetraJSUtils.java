@@ -24,7 +24,7 @@ public class TetraJSUtils {
                 .map(data -> data.material)
                 .map(OutcomeMaterial::getPredicate)
                 .filter(Objects::nonNull)
-                .anyMatch(itemPredicate -> itemPredicate.matches(stack));
+                .anyMatch(itemPredicate -> itemPredicate.test(stack));
     }
 
     @Info("获取改进等级,不存在则返回-1")

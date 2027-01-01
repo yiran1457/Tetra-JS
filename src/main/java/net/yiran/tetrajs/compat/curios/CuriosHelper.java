@@ -4,6 +4,7 @@ import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Multimaps;
 import dev.latvian.mods.rhino.util.HideFromJS;
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -69,7 +70,7 @@ public class CuriosHelper {
     }
 
     @HideFromJS
-    public static Multimap<Attribute, AttributeModifier> Curios$fixIdentifiers(SlotContext slotContext, Multimap<Attribute, AttributeModifier> modifiers) {
+    public static Multimap<Holder<Attribute>, AttributeModifier> Curios$fixIdentifiers(SlotContext slotContext, Multimap<Holder<Attribute>, AttributeModifier> modifiers) {
         return Optional.ofNullable(modifiers)
                 .map(Multimap::entries)
                 .map(Collection::stream)
@@ -77,13 +78,9 @@ public class CuriosHelper {
                         Multimaps.toMultimap(
                                 Map.Entry::getKey,
                                 (entry) -> {
-                                    var key = entry.getValue().getName() + slotContext.identifier() + slotContext.index() + entry.getValue().getOperation().name();
-                                    return new AttributeModifier(
-                                            UUID.nameUUIDFromBytes(key.getBytes()),
-                                            key,
-                                            entry.getValue().getAmount(),
-                                            entry.getValue().getOperation()
-                                    );
+                                    var modifier = entry.getValue();
+                                    var id = modifier.id().withSuffix("/" + slotContext.identifier() + "/" + slotContext.index() + "/" + modifier.operation().id());
+                                    return new AttributeModifier(id, modifier.amount(), modifier.operation());
                                 },
                                 ArrayListMultimap::create))
                 ).orElse(null);

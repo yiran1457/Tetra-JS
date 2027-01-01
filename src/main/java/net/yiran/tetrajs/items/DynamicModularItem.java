@@ -3,13 +3,15 @@ package net.yiran.tetrajs.items;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.ImmutableList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.world.item.component.CustomData;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.yiran.tetrajs.TetraJS;
 import net.yiran.tetrajs.api.ShowModelHelper;
 import net.yiran.tetrajs.util.NbtSlotData;
@@ -18,8 +20,8 @@ import se.mickelus.tetra.data.DataManager;
 import se.mickelus.tetra.gui.GuiModuleOffsets;
 import se.mickelus.tetra.items.modular.ItemModularHandheld;
 import se.mickelus.tetra.module.SchematicRegistry;
-import se.mickelus.tetra.module.data.ModuleModel;
 import se.mickelus.tetra.module.data.SynergyData;
+import se.mickelus.tetra.module.model.IModuleModel;
 import se.mickelus.tetra.module.schematic.RepairSchematic;
 
 import javax.annotation.Nullable;
@@ -66,7 +68,7 @@ public class DynamicModularItem extends ItemModularHandheld {
         if (id == null || id.isEmpty()) return List.of();
         try {
             return slotCache.get(id, () -> {
-                var tag = itemStack.getTag().getList("extraslots", Tag.TAG_COMPOUND);
+                var tag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getList("extraslots", Tag.TAG_COMPOUND);
                 return NbtSlotData.LCODEC.parse(NbtOps.INSTANCE, tag).result().orElse(List.of());
             });
         } catch (ExecutionException e) {
@@ -123,7 +125,7 @@ public class DynamicModularItem extends ItemModularHandheld {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public ImmutableList<ModuleModel> getModels(ItemStack itemStack, @Nullable LivingEntity entity) {
+    public ImmutableList<IModuleModel> getModels(ItemStack itemStack, @Nullable LivingEntity entity) {
         return ShowModelHelper.getModels(itemStack, entity, this::getSynergyData, this::getAllModules);
     }
 

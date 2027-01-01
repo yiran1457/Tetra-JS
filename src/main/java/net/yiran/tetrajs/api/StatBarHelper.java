@@ -1,6 +1,7 @@
 package net.yiran.tetrajs.api;
 
 import dev.latvian.mods.kubejs.typings.Info;
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.yiran.tetrajs.util.StatGetterWrapper;
 import net.yiran.tetrajs.util.TooltipGetterMultiValueWrapper;
@@ -53,28 +54,28 @@ public class StatBarHelper {
         return multiply(1, statGetter);
     }
 
-    public IStatGetter attribute(Attribute attribute, boolean ignoreBase, boolean ignoreBonuses, double offset) {
+    public IStatGetter attribute(Holder<Attribute> attribute, boolean ignoreBase, boolean ignoreBonuses, double offset) {
         return new StatGetterAttribute(attribute, ignoreBase, ignoreBonuses, offset);
     }
 
-    public IStatGetter attribute(Attribute attribute, boolean ignoreBase, boolean ignoreBonuses) {
+    public IStatGetter attribute(Holder<Attribute> attribute, boolean ignoreBase, boolean ignoreBonuses) {
         return attribute(attribute, ignoreBase, ignoreBonuses, 0);
     }
 
-    public IStatGetter attribute(Attribute attribute, boolean ignoreBase) {
+    public IStatGetter attribute(Holder<Attribute> attribute, boolean ignoreBase) {
         return attribute(attribute, ignoreBase, false);
     }
 
-    public IStatGetter attribute(Attribute attribute) {
+    public IStatGetter attribute(Holder<Attribute> attribute) {
         return attribute(attribute, false);
     }
 
-    public IStatGetter attributeAddition(Attribute attribute) {
-        return new StatGetterAttributeAddition(attribute);
+    public IStatGetter attributeAddition(Holder<Attribute> attribute) {
+        return new StatGetterAttributeAddition(attribute, false, false);
     }
 
-    public IStatGetter attributeMultiply(Attribute attribute) {
-        return sum(-1, new StatGetterAttributeMultiply(attribute));
+    public IStatGetter attributeMultiply(Holder<Attribute> attribute) {
+        return sum(-1, new StatGetterAttributeMultiply(attribute, false));
     }
 
     public IStatGetter integrity() {

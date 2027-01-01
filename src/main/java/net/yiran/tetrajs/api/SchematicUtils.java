@@ -2,7 +2,7 @@ package net.yiran.tetrajs.api;
 
 import dev.latvian.mods.kubejs.typings.Info;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.ToolAction;
+import net.neoforged.neoforge.common.ItemAbility;
 import se.mickelus.tetra.TetraToolActions;
 import se.mickelus.tetra.module.schematic.*;
 
@@ -20,7 +20,7 @@ public class SchematicUtils {
     }
 
     @Info("获取原理图所需的指定锤等级")
-    public int getRequiredToolLevel(UpgradeSchematic schematic, ItemStack targetStack, ItemStack[] materials, ToolAction toolAction) {
+    public int getRequiredToolLevel(UpgradeSchematic schematic, ItemStack targetStack, ItemStack[] materials, ItemAbility toolAction) {
         return schematic.getRequiredToolLevel(targetStack, materials, toolAction);
     }
 

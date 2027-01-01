@@ -3,15 +3,13 @@ package net.yiran.tetrajs.items;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Multimap;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.yiran.tetrajs.TetraJS;
 import net.yiran.tetrajs.api.ShowModelHelper;
 import net.yiran.tetrajs.util.SlotData;
@@ -19,10 +17,9 @@ import se.mickelus.mutil.network.PacketHandler;
 import se.mickelus.tetra.gui.GuiModuleOffsets;
 import se.mickelus.tetra.items.modular.ItemModularHandheld;
 import se.mickelus.tetra.module.SchematicRegistry;
-import se.mickelus.tetra.module.data.ModuleModel;
 import se.mickelus.tetra.module.data.SynergyData;
+import se.mickelus.tetra.module.model.IModuleModel;
 import se.mickelus.tetra.module.schematic.RepairSchematic;
-import se.mickelus.tetra.properties.AttributeHelper;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -49,11 +46,11 @@ public class TwoHandedModularItem extends ItemModularHandheld implements ITetraJ
     }
 
     @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack itemStack) {
-        if (slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND) {
-            return this.getAttributeModifiersCached(itemStack);
-        }
-        return AttributeHelper.emptyMap;
+    public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack itemStack) {
+        var builder = ItemAttributeModifiers.builder();
+        this.getAttributeModifiersCached(itemStack)
+                .forEach((attribute, modifier) -> builder.add(attribute, modifier, EquipmentSlotGroup.HAND));
+        return builder.build().withTooltip(false);
     }
 
     @Override
@@ -107,7 +104,7 @@ public class TwoHandedModularItem extends ItemModularHandheld implements ITetraJ
     }
 
     @OnlyIn(Dist.CLIENT)
-    public ImmutableList<ModuleModel> getModels(ItemStack itemStack, @Nullable LivingEntity entity) {
+    public ImmutableList<IModuleModel> getModels(ItemStack itemStack, @Nullable LivingEntity entity) {
         return ShowModelHelper.getModels(itemStack, entity, this::getSynergyData, this::getAllModules);
     }
 

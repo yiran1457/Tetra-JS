@@ -1,8 +1,10 @@
 package net.yiran.tetrajs.api;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.yiran.tetrajs.util.NbtSlotData;
 import se.mickelus.tetra.items.modular.IModularItem;
 
@@ -39,8 +41,7 @@ public class DynamicModularHelper {
     }
 
     public Map<String, NbtSlotData> getSlotData(ItemStack stack) {
-        var tag = stack.getOrCreateTag();
-        var list = tag.getList("extraslots", Tag.TAG_COMPOUND);
+        var list = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getList("extraslots", Tag.TAG_COMPOUND);
         return NbtSlotData.LCODEC.parse(NbtOps.INSTANCE, list)
                 .result()
                 .get()
@@ -49,8 +50,8 @@ public class DynamicModularHelper {
     }
 
     public void saveSlotData(ItemStack stack, List<NbtSlotData> slots) {
-        var tag = stack.getOrCreateTag();
-        tag.put("extraslots", NbtSlotData.LCODEC.encodeStart(NbtOps.INSTANCE, slots).result().get());
-        IModularItem.updateIdentifier(tag);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag ->
+                tag.put("extraslots", NbtSlotData.LCODEC.encodeStart(NbtOps.INSTANCE, slots).result().get()));
+        IModularItem.updateIdentifier(stack);
     }
 }
