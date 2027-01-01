@@ -29,20 +29,20 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "tetra"
 type = "required"
-versionRange = "[7.0.0,)"
+versionRange = "[7.0.0,8.0.0)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "mutil"
 type = "required"
-versionRange = "[7.0.0,)"
+versionRange = "[7.0.0,8.0.0)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "kubejs"
 type = "required"
-versionRange = "[2101.7,)"
+versionRange = "[2101.7,2101.8)"
 ordering = "AFTER"
 side = "BOTH"

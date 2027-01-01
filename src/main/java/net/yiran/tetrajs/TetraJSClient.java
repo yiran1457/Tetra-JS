@@ -1,9 +1,12 @@
 package net.yiran.tetrajs;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.common.util.Lazy;
 import net.yiran.tetrajs.items.ShieldModularItem;
 import net.yiran.tetrajs.kubejs.events.StatBarRegisterEventJS;
 import net.yiran.tetrajs.kubejs.events.StatSorterRegisterEventJS;
@@ -12,7 +15,7 @@ import se.mickelus.tetra.blocks.workbench.gui.WorkbenchStatsGui;
 import se.mickelus.tetra.gui.stats.bar.GuiStatBar;
 import se.mickelus.tetra.items.InitializableItem;
 import se.mickelus.tetra.items.modular.impl.holo.gui.craft.HoloStatsGui;
-import se.mickelus.tetra.items.modular.impl.shield.ModularShieldItem;
+import se.mickelus.tetra.items.modular.impl.shield.ModularShieldRenderer;
 
 import java.util.List;
 
@@ -24,7 +27,14 @@ public class TetraJSClient {
     }
 
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        var extension = IClientItemExtensions.of(ModularShieldItem.instance);
+        // 显式构造盾牌渲染扩展，不再从注册表反查，避免依赖 Tetra 监听器先于本模组执行
+        var renderer = Lazy.of(() -> new ModularShieldRenderer(Minecraft.getInstance()));
+        var extension = new IClientItemExtensions() {
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return renderer.get();
+            }
+        };
         for (var item : BuiltInRegistries.ITEM) {
             if (item instanceof ShieldModularItem) {
                 event.registerItem(extension, item);

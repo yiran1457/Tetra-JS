@@ -12,6 +12,7 @@ import se.mickelus.tetra.blocks.workbench.WorkbenchTile;
 import se.mickelus.tetra.module.schematic.UpgradeSchematic;
 
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 
 public class WorkbenchTileCraftEventJS implements KubeEvent {
@@ -31,8 +32,9 @@ public class WorkbenchTileCraftEventJS implements KubeEvent {
         this.player = event.player;
         this.level = event.level;
         this.workbenchTile = event.workbenchTile;
-        this.materials = Arrays.asList(event.materials);
-        this.materialsAltered = Arrays.asList(event.materialsAltered);
+        // 可变列表：脚本中 add/remove 不会抛 UnsupportedOperationException（内容为事件快照，不回写事件）
+        this.materials = new ArrayList<>(Arrays.asList(event.materials));
+        this.materialsAltered = new ArrayList<>(Arrays.asList(event.materialsAltered));
         this.currentSchematic = event.currentSchematic;
         this.currentSlot = event.currentSlot;
     }
